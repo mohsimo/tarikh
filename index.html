@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Library - المكتبة المفتوحة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 415px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+            border-radius: 20px 20px 0 0;
+        }
+
+        header {
+            background: #000;
+            color: white;
+            padding: 20px;
+            margin: -30px -20px 25px -20px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .header-icon i {
+            font-size: 20px;
+            color: white;
+        }
+
+        .app-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .app-icon:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .header-center {
+            flex: 1;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 20px;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #f8f9fa;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 10px 0;
+        }
+
+        .book-item {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-item.hidden {
+            display: none;
+        }
+
+        .book-item:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .book-item:active {
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .book-item:hover .book-cover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            filter: brightness(1.1);
+        }
+
+        .book-title {
+            font-size: 13px;
+            color: #333;
+            font-weight: 600;
+            padding: 5px;
+            line-height: 1.3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: white;
+            padding: 20px;
+            width: 90%;
+            max-width: 380px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s ease;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f5f5f5;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+            background: #ffe5e5;
+            transform: rotate(90deg);
+        }
+
+        .book-details {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .book-image {
+            width: 120px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .book-info h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .book-info p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .share-buttons a {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .share-buttons a:hover {
+            transform: translateY(-3px) scale(1.1);
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .facebook-btn {
+            background: #1877F2;
+            box-shadow: 0 4px 10px rgba(24, 119, 242, 0.3);
+        }
+
+        .instagram-btn {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            box-shadow: 0 4px 10px rgba(225, 48, 108, 0.3);
+        }
+
+        .telegram-btn {
+            background: #0088cc;
+            box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3);
+        }
+
+        .email-btn {
+            background: #EA4335;
+            box-shadow: 0 4px 10px rgba(234, 67, 53, 0.3);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .book-cover {
+                height: 180px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon" onclick="goToHomePage()" title="الصفحة الرئيسية">
+                <i class="fas fa-home"></i>
+            </div>
+            <div class="header-center">
+                <div class="title">Open Library</div>
+                <div class="subtitle">المكتبة المفتوحة</div>
+            </div>
+            <img src="data/icon.png" alt="App Icon" class="app-icon" onclick="goToHomePage()" title="إغلاق">
+        </header>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="ابحث عن كتاب..." id="searchInput" oninput="searchBooks()">
+            <i class="fas fa-search search-icon"></i>
+        </div>
+
+        <div class="books-grid">
+            <div class="book-item" onclick="openModal(1)">
+                <img src="data/1.jpg" alt="Book 1" class="book-cover" onerror="this.src='https://---------------'">
+                <div class="book-title">الإمامة والسياسة في فكر ابن تومرت</div>
+            </div>
+            <div class="book-item" onclick="openModal(2)">
+                <img src="data/2.jpg" alt="Book 2" class="book-cover" onerror="this.src='https://---------------'">
+                <div class="book-title">أعز ما يطلب لمحمد بن تومرت (المهدي)</div>
+            </div>
+            <div class="book-item" onclick="openModal(3)">
+                <img src="data/3.jpg" alt="Book 1" class="book-cover" onerror="this.src='https://---------------'">
+                <div class="book-title">أخبار المهدي بن تومرت وبداية دولة الموحدين</div>
+            </div>
+            <div class="book-item" onclick="openModal(4)">
+                <img src="data/4.jpg" alt="Book 2" class="book-cover" onerror="this.src='https://---------------'">
+                <div class="book-title">جربة الاصلاح في حركة المهدي بن تومرت</div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="book-details">
+                <img id="modalBookImage" src="" alt="Book Cover" class="book-image">
+                <div class="book-info">
+                    <h2 id="modalBookTitle"></h2>
+                    <p id="modalBookSummary"></p>
+                    <a href="#" id="downloadLink" class="download-btn" target="_blank">
+                        <i class="fas fa-download"></i> تحميل PDF
+                    </a>
+                    <div class="share-buttons">
+                        <a href="#" class="whatsapp-btn" onclick="shareWhatsApp(event)"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="facebook-btn" onclick="shareFacebook(event)"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="instagram-btn" onclick="shareInstagram(event)"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="telegram-btn" onclick="shareTelegram(event)"><i class="fab fa-telegram-plane"></i></a>
+                        <a href="#" class="email-btn" onclick="shareEmail(event)"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bookData = {
+            1: {
+                title: "الإمامة والسياسة في فكر ابن تومرت",
+                summary: "الإمامة والسياسة في فكر ابن تومرت لصاحبه علي الإدريسي",
+                pdfLink: "https://dn710105.ca.archive.org/0/items/tumrt/tumrt.pdf",
+                image: "data/1.jpg"
+            },
+            2: {
+                title: "أعز ما يطلب لمحمد بن تومرت (المهدي)",
+                summary: "أعز ما يطلب لمحمد بن تومرت (المهدي) تقديم وتحقيق الدكتور عبد الغني أبو العزم",
+                pdfLink: "https://ia800407.us.archive.org/32/items/Heliopolis1957_gmail_20180610_1119/%D8%A7%D9%84%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D8%A8%D9%86%20%D8%AA%D9%88%D9%83%D8%B1%D8%AA%20%D8%A7%D8%B9%D8%B2%20%D9%85%D8%A7%20%D9%8A%D8%B7%D9%84%D8%A8.pdf",
+                image: "data/2.jpg"
+            },
+            3: {
+                title: "أخبار المهدي بن تومرت وبداية دولة الموحدين",
+                summary: "أخبار المهدي بن تومرت وبداية دولة الموحدين تأليف أبي بكر بن علي الصنهاجي المعروف بالبيذق ",
+                pdfLink: "https://archive.org/download/ibn-toumrt/Akhbar-Ibn-Tumart.pdf",
+                image: "data/3.jpg"
+            },
+            4: {
+                title: "تجربة الاصلاح في حركة المهدي بن تومرت",
+                summary: "تجربة الاصلاح في حركة المهدي بن تومرت- الحركة الموحدية بالمغرب اوائل القرن السادس الهجري لصاحبه عبد المجيد النجار",
+                pdfLink: "https://archive.org/download/ibn-toumrt/tajribat-isla7-ibn-toumart.pdf",
+                image: "data/4.jpg"
+            }
+        };
+
+        let currentPdfLink = '';
+
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const bookItems = document.querySelectorAll('.book-item');
+
+            bookItems.forEach((item, index) => {
+                const bookId = index + 1;
+                const bookTitle = bookData[bookId]?.title?.toLowerCase() || '';
+                const bookSummary = bookData[bookId]?.summary?.toLowerCase() || '';
+
+                if (bookTitle.includes(searchTerm) || bookSummary.includes(searchTerm)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
+
+        function openModal(bookId) {
+            const modal = document.getElementById('bookModal');
+            const modalImage = document.getElementById('modalBookImage');
+            const modalTitle = document.getElementById('modalBookTitle');
+            const modalSummary = document.getElementById('modalBookSummary');
+            const downloadLink = document.getElementById('downloadLink');
+
+            if (bookData[bookId]) {
+                modalImage.src = bookData[bookId].image;
+                modalTitle.textContent = bookData[bookId].title;
+                modalSummary.textContent = bookData[bookId].summary;
+                downloadLink.href = bookData[bookId].pdfLink;
+                currentPdfLink = bookData[bookId].pdfLink;
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('bookModal').classList.remove('active');
+        }
+
+        function goToHomePage() {
+            window.history.back();
+        }
+
+        function shareWhatsApp(e) {
+            e.preventDefault();
+            const text = encodeURIComponent("شاهد هذا الكتاب: " + currentPdfLink);
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                window.location.href = `whatsapp://send?text=${text}`;
+            } else {
+                window.open(`https://wa.me/?text=${text}`);
+            }
+        }
+
+        function shareFacebook(e) {
+            e.preventDefault();
+            const url = encodeURIComponent(currentPdfLink);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        }
+
+        function shareInstagram(e) {
+            e.preventDefault();
+            alert('يرجى نسخ الرابط ومشاركته على Instagram');
+        }
+
+        function shareTelegram(e) {
+            e.preventDefault();
+            const url = encodeURIComponent(currentPdfLink);
+            const text = encodeURIComponent("شاهد هذا الكتاب");
+            window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+        }
+
+        function shareEmail(e) {
+            e.preventDefault();
+            const subject = encodeURIComponent("مشاركة كتاب من المكتبة المفتوحة");
+            const body = encodeURIComponent("شاهد هذا الكتاب: " + currentPdfLink);
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('bookModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
